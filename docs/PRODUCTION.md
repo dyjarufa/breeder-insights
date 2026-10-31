@@ -60,5 +60,7 @@ prompt, and sample logged answers for review. The app must keep working when the
 - Weekly runs depend on the USDA API, the Drought Monitor and the FCC API being available.
 - The pipeline handles one season: USDA is requested for the year of the as-of date, and the trial
   file has no season column.
+- The weekly job has not run on GitHub yet. Its pipeline and test steps were run by hand from a
+  clean copy.
 - The weekly job keeps the database and the USDA file as artifacts for 90 days. Nothing deploys
   them, so the local app needs the database copied by hand.
