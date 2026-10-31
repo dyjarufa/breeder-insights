@@ -6,14 +6,15 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# The pipeline runs before the build. Raw maps stay out, the app only reads the database.
-COPY app.py pytest.ini ./
+COPY app.py ./
 COPY .streamlit .streamlit
 COPY agent agent
 COPY pipeline pipeline
-COPY data/breeder.duckdb data/breeder.duckdb
+RUN install -d -o 1000 -g 1000 data logs
+COPY data/trials.csv data/trials.csv
 
 USER 1000
 EXPOSE 8501
-HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+HEALTHCHECK --start-period=15m CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"
+# The first start builds the tables, in a few minutes. A volume on /app/data keeps them.
+CMD ["sh", "-c", "[ -f data/breeder.duckdb ] || python -m pipeline.run || exit 1; exec streamlit run app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true"]
