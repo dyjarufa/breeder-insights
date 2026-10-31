@@ -1,0 +1,11 @@
+*
+!app.py
+!pytest.ini
+!requirements.txt
+!.streamlit/
+!agent/
+!pipeline/
+!data/
+data/raw/
+data/trials.csv
+**/__pycache__/

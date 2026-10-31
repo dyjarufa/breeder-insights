@@ -1,0 +1,38 @@
+name: Weekly refresh
+
+# USDA publishes on Monday and the Drought Monitor on Thursday, so Friday sees both.
+on:
+  schedule:
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: "Date of the run (YYYY-MM-DD). Empty means today."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.run --as-of "${INPUT_AS_OF:-$(date -u +%F)}"
+        env:
+          NASS_API_KEY: ${{ secrets.NASS_API_KEY }}
+          INPUT_AS_OF: ${{ inputs.as_of }}
+      - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breeder-data
+          path: |
+            data/breeder.duckdb
+            data/raw/usda_harvest_*.csv
+          retention-days: 90
